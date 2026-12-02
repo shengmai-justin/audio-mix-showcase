@@ -186,6 +186,7 @@
     font-weight: 600;
     cursor: pointer;
     min-width: 108px;
+    white-space: nowrap;
   }
   .play-btn:hover { background: #2563eb; }
   .play-btn.playing { background: #e11d48; }
@@ -206,6 +207,8 @@
     border-radius: 999px;
     background: rgba(255,255,255,0.12);
     color: #e2e8f0;
+    white-space: nowrap;
+    text-align: center;
   }
 
   /* Live dense readout */
@@ -276,6 +279,17 @@
     border: 1px dashed #e5c07b;
     font-weight: 500;
   }
+  /* Live chips: one fixed slot per layer. While the mix plays only their look changes, never their
+     size or place, so the row cannot re-wrap and push the page up and down. */
+  .live-chip,
+  .live-chip.silent,
+  .live-chip.masked { font-weight: 600; white-space: nowrap; }
+  .live-chip.silent { text-decoration: none; }
+  .live-chip.silent .live-chip-name { text-decoration: line-through; }
+  .live-chip-state { display: inline-grid; font-variant-numeric: tabular-nums; }
+  .live-chip-state > span { grid-area: 1 / 1; white-space: nowrap; }
+  .live-chip-state .sizer { visibility: hidden; }   /* the widest text a chip can show */
+  .live-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* Multi-track Timeline */
   .section-head {
@@ -390,6 +404,9 @@
     padding: 1px 7px;
     border-radius: 999px;
     flex-shrink: 0;
+    min-width: calc(4.2em + 14px);   /* room for the longest badge, so the title beside it stays put */
+    text-align: center;
+    white-space: nowrap;
   }
   .status-dot.on {
     background: #dcfce7;
@@ -453,6 +470,8 @@
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
+    min-width: 68px;
+    white-space: nowrap;
   }
   .solo-btn:hover { background: var(--surface-2); }
   .solo-btn.playing {
@@ -695,7 +714,7 @@
       <div class="live-box">
         <div class="live-top">
           <span class="live-label">实时 Dense Annotation（当前在响 / 被遮蔽 / 无声的声源）</span>
-          <span class="mono" id="liveSecTag" style="font-size:12px;color:#1d4ed8;">t = 00:00</span>
+          <span class="mono" id="liveSecTag" style="font-size:12px;color:#1d4ed8;white-space:pre;flex-shrink:0;">t = 00:00</span>
         </div>
         <p class="live-caption" id="liveCaption">点击播放或点击下方时间轴任意位置，实时查看每一秒实际发声的图层。</p>
         <div class="chip-row" id="liveChips"></div>
@@ -782,6 +801,8 @@ const STATE = [
   { word: "在响", badge: "在响", cls: "on" },
   { word: "突出", badge: "突出", cls: "burst" },
 ];
+const CHIP_CLASS = ["silent", "masked", "on", "burst"];
+const EMPTY_CAPTION = "当前没有清晰可辨的声源（淡入 / 淡出，或都被遮蔽）";
 
 let currentMix = DATA.find(m => m.mix_id === "14_4layer_stormy_cabin_hearth") || DATA[0];
 let activeTab = "table";
@@ -1043,6 +1064,45 @@ function renderStems() {
   });
 }
 
+// One chip per layer, in layer order. updatePlayheadUI() restyles them; it never adds or removes one.
+function renderLiveChips() {
+  document.getElementById("liveChips").innerHTML =
+    `<span class="chip-group-lbl live-count" id="liveCount"></span>` +
+    currentMix.layers.map((lyr, idx) => `
+      <span class="chip live-chip" id="liveChip_${idx}">
+        <span class="chip-dot"></span>
+        <span class="live-chip-name">[${esc(lyr.pan_short)}] ${esc(lyr.label_zh)}</span>
+        <span class="live-chip-state"><span class="sizer">被遮蔽 -88.8dB</span><span id="liveChipVal_${idx}"></span></span>
+      </span>`).join("");
+}
+
+// The caption and the mode badge change text while playing. Give each the room its longest text
+// needs at the current window width, so a longer text never changes the height of the page.
+function reserveLiveSpace() {
+  const cap = document.getElementById("liveCaption");
+  const capText = cap.textContent;
+  cap.style.minHeight = "";
+  // Longest caption: every layer sounding, plus a little slack for a different line break.
+  const longest = currentMix.layers.map(l => `[${l.pan_short}]${l.label_zh}(在响)`).join(" + ") + "（在响）";
+  let h = 0;
+  [longest, EMPTY_CAPTION].forEach(text => {
+    cap.textContent = text;
+    h = Math.max(h, cap.getBoundingClientRect().height);
+  });
+  cap.textContent = capText;
+  cap.style.minHeight = `${Math.ceil(h)}px`;
+
+  const badgeText = playbackModeBadge.textContent;
+  playbackModeBadge.style.minWidth = "";
+  let w = 0;
+  ["Master Mix", ...currentMix.layers.map(l => `Solo: ${l.label_zh}`)].forEach(text => {
+    playbackModeBadge.textContent = text;
+    w = Math.max(w, playbackModeBadge.getBoundingClientRect().width);
+  });
+  playbackModeBadge.textContent = badgeText;
+  playbackModeBadge.style.minWidth = `${Math.ceil(w)}px`;
+}
+
 function highlightRow() {
   const secIdx = Math.max(0, Math.min(currentMix.per_second.length - 1, Math.floor(playheadSec)));
   let row = null;
@@ -1081,12 +1141,11 @@ function updatePlayheadUI(t) {
   const nFrames = currentMix.layers[0].frames_05s_state.length;
   const fi = Math.max(0, Math.min(nFrames - 1, Math.floor(playheadSec / currentMix.hop_sec)));
 
-  // Per-stem badge and the live readout both come from the same 0.5 s frame.
+  // Per-stem badge, live chip and caption all come from the same 0.5 s frame.
   const activeNow = [];
-  const maskedNow = [];
-  const silentNow = [];
   currentMix.layers.forEach((lyr, idx) => {
     const st = lyr.frames_05s_state[fi];
+    const rmsDb = lyr.frames_05s_rms[fi];
     const dot = document.getElementById(`stemStatus_${idx}`);
     const infoBox = document.getElementById(`stemInfo_${idx}`);
     if (dot) {
@@ -1094,44 +1153,32 @@ function updatePlayheadUI(t) {
       dot.textContent = STATE[st].badge;
     }
     if (infoBox) infoBox.classList.toggle("is-active-now", st >= 2);
-    if (st >= 2) {
-      activeNow.push({ lyr, st, rmsDb: lyr.frames_05s_rms[fi] });
-    } else if (st === 1) {
-      maskedNow.push(lyr.label_zh);
-    } else {
-      silentNow.push(lyr.label_zh);
+    if (st >= 2) activeNow.push({ lyr, st, rmsDb });
+
+    // The chip keeps its place and its size; only its look and its text change.
+    const chip = document.getElementById(`liveChip_${idx}`);
+    if (chip) {
+      const c = lyr.color;
+      chip.className = `chip live-chip ${CHIP_CLASS[st]}`;
+      chip.style.background = st >= 2 ? `${c}${st === 3 ? "33" : "18"}` : "";
+      chip.style.color = st >= 2 ? c : "";
+      chip.style.borderColor = st >= 2 ? `${c}${st === 3 ? "aa" : "44"}` : "";
+      chip.querySelector(".chip-dot").style.background = st >= 2 ? c : (st === 1 ? "#e5c07b" : "#cbd5e1");
+      document.getElementById(`liveChipVal_${idx}`).textContent =
+        st === 0 ? STATE[0].word : `${STATE[st].word} ${rmsDb}dB`;
     }
   });
   activeNow.sort((a, b) => (b.st - a.st) || (b.rmsDb - a.rmsDb));
 
-  const t0s = (fi * currentMix.hop_sec).toFixed(1);
-  const t1s = ((fi + 1) * currentMix.hop_sec).toFixed(1);
+  // Fixed-width time tag (the element keeps its spaces), so the label beside it never re-wraps.
+  const t0s = (fi * currentMix.hop_sec).toFixed(1).padStart(4);
+  const t1s = ((fi + 1) * currentMix.hop_sec).toFixed(1).padStart(4);
   document.getElementById("liveSecTag").textContent = `当前窗口 ${t0s}s – ${t1s}s`;
   document.getElementById("liveCaption").textContent = activeNow.length
     ? activeNow.map(a => `[${a.lyr.pan_short}]${a.lyr.label_zh}(${STATE[a.st].word})`).join(" + ")
-    : "当前没有清晰可辨的声源（淡入 / 淡出，或都被遮蔽）";
-
-  let html = `<span class="chip-group-lbl">在响 (${activeNow.length}):</span>`;
-  if (!activeNow.length) {
-    html += `<span class="chip silent">无</span>`;
-  } else {
-    activeNow.forEach(a => {
-      const c = a.lyr.color;
-      html += `<span class="chip" style="background:${c}18;color:${c};border-color:${c}44;">
-        <span class="chip-dot" style="background:${c};"></span>
-        [${esc(a.lyr.pan_short)}] ${esc(a.lyr.label_zh)} · ${STATE[a.st].word} (${a.rmsDb}dB)
-      </span>`;
-    });
-  }
-  if (maskedNow.length) {
-    html += `<span class="chip-group-lbl" style="margin-left:8px;">被遮蔽 (${maskedNow.length}):</span>`;
-    maskedNow.forEach(name => { html += `<span class="chip masked">${esc(name)}</span>`; });
-  }
-  if (silentNow.length) {
-    html += `<span class="chip-group-lbl" style="margin-left:8px;">无声 (${silentNow.length}):</span>`;
-    silentNow.forEach(name => { html += `<span class="chip silent">${esc(name)}</span>`; });
-  }
-  document.getElementById("liveChips").innerHTML = html;
+    : EMPTY_CAPTION;
+  const count = document.getElementById("liveCount");
+  if (count) count.textContent = `在响 ${activeNow.length}/${currentMix.layers.length}`;
 
   highlightRow();
 }
@@ -1315,10 +1362,12 @@ function selectMix(mixId, fromUser) {
   renderSidebar();
   renderRuler();
   renderStems();
+  renderLiveChips();
   renderAnnoTable();
   renderSpans();
   renderJsonTab();
   updatePlayheadUI(0);
+  reserveLiveSpace();
 
   // In the one-column layout the list sits above the player: bring the player into view.
   if (fromUser && window.matchMedia("(max-width: 960px)").matches) {
@@ -1413,6 +1462,13 @@ document.getElementById("methodNote").textContent =
   (/\.wav$/i.test(DATA[0].master_audio_rel) ? "" : " 本页播放的是压缩后的音频，标注是用压缩前的 48 kHz WAV 计算的。");
 
 selectMix(currentMix.mix_id);
+
+// A new window width changes where text wraps: measure the reserved space again.
+let reserveFrame = 0;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(reserveFrame);
+  reserveFrame = requestAnimationFrame(reserveLiveSpace);
+});
 </script>
 </body>
 </html>
