@@ -1,0 +1,36 @@
+Sources of the audio in these mixes.
+Columns: id | title | author | licence | source page | used in mixes
+CC BY tracks require this credit to stay with the audio.
+
+CLN-001 | Gymnopedie No 1 | Kevin MacLeod | CC BY 4.0 | https://archive.org/details/gymnopedie-no-1-by-kevin-macleod | #01
+CLN-013 | 5764-study-and-relax-by-kevin-macleod | Kevin MacLeod | CC BY 4.0 | https://archive.org/details/5764studyandrelaxbykevinmacleod | #02
+CLN-015 | In Search Of Solitude | Scott Buckley | CC BY 4.0 | https://archive.org/details/sb_insearchofsolitude | #05
+CLN-020 | 2023 April 12 01 | Derek Andrews | Public Domain Mark | https://archive.org/details/derek_andrews_piano_improvisations_2023 | #03
+CLN-034 | LofiLion-TameTheBeast | (author not recorded) | CC BY 4.0 | https://archive.org/details/lofi-lion-tame-the-beast | #06
+CLN-043 | Night | Caspar Ström | CC BY 4.0 | https://archive.org/details/SoundRecordingsBigalRiver | #06
+CLN-063 | Distant storm in the city (5).flac | Matucha | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Distant_storm_in_the_city_(5).flac | #19
+CLN-065 | Light Rain Distant Thunder July 5th 2016.wav | https://freesound.org/people/kvgarlic/ | CC0 | https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav | #01 #08 #18
+CLN-071 | Ambience Coffee Shop 1 | JarredGibb | CC0 | https://freesound.org/people/JarredGibb/sounds/233280/ | #17
+CLN-072 | Room Tone Medium Quiet Library Carpeted | kyles | CC0 | https://freesound.org/people/kyles/sounds/635727/ | #01 #08 #15
+CLN-075 | Aachen Burning Fireplace Crackling | visionear | CC0 | https://freesound.org/people/visionear/sounds/501417/ | #08
+CLN-076 | Fire Crackling in Fireplace | Davor | CC0 | https://freesound.org/people/Davor/sounds/382616/ | #02 #03 #14 #18
+CLN-077 | 20110503 Fireplace | dobroide | CC BY 4.0 | https://freesound.org/people/dobroide/sounds/120644/ | #03
+CLN-079 | Small Brook Stream Water Sound | SamsterBirdies | CC0 | https://freesound.org/people/SamsterBirdies/sounds/584269/ | #05
+CLN-080 | Crickets At Night Clean Sound | Defelozedd94 | CC0 | https://freesound.org/people/Defelozedd94/sounds/522298/ | #06 #18
+CLN-081 | Air Conditioner Fan Hum | LilMati | CC0 | https://freesound.org/people/LilMati/sounds/515859/ | #19
+CLN-083 | Room Tone Deep Ventilation | Kinoton | CC0 | https://freesound.org/people/Kinoton/sounds/503255/ | #10 #15
+CLN-084 | Inside a Refrigerator Hum | joedeshon | CC BY 4.0 | https://freesound.org/people/joedeshon/sounds/117086/ | #17
+CLN-085 | Quiet Library Ambience | Bathulile231236 | CC0 | https://freesound.org/people/Bathulile231236/sounds/708234/ | #10
+CLN-086 | Pendulum Slow Ticking Clock | klankbeeld | CC BY 4.0 | https://freesound.org/people/klankbeeld/sounds/253202/ | #09 #14 #15 #18
+CLN-087 | Interior Wooden House Countryside Wind Crickets | fran_marenco | CC0 | https://freesound.org/people/fran_marenco/sounds/796202/ | #09 #18
+CLN-090 | Soft Rain on Roof Window | Metadex | CC0 | https://freesound.org/people/Metadex/sounds/235827/ | #09 #11 #14 #17
+CLN-091 | Steady Rain 06 | Q.K. | CC0 | https://freesound.org/people/Q.K./sounds/56311/ | #13 #19
+CLN-092 | Rain Falling on the Greenhouse | WhiteNoiseSleeper | CC0 | https://freesound.org/people/WhiteNoiseSleeper/sounds/725603/ | #10 #15
+CLN-093 | City at Night Ambience | YellowJacketStudios | CC0 | https://freesound.org/people/YellowJacketStudios/sounds/423644/ | #11 #15 #19
+CLN-094 | Berlin Main Station Empty Tram Interior | Profispiesser | CC0 | https://freesound.org/people/Profispiesser/sounds/520164/ | #13 #19
+CLN-095 | London Central Traffic Exterior | deleted_user_2104797 | CC0 | https://freesound.org/people/deleted_user_2104797/sounds/330288/ | #13 #17 #19
+CLN-096 | Park Ambience Mostly Birds | Mafon2 | CC0 | https://freesound.org/people/Mafon2/sounds/274175/ | #16
+CLN-097 | Strong Forest Wind | teadrinker | CC0 | https://freesound.org/people/teadrinker/sounds/403051/ | #12 #16
+CLN-098 | Small River in the Forest Close 96kHz | Garuda1982 | CC0 | https://freesound.org/people/Garuda1982/sounds/577837/ | #12 #16
+CLN-099 | Distant Thunder at Dawn | richwise | CC0 | https://freesound.org/people/richwise/sounds/581232/ | #11 #14 #18
+CLN-100 | Hungary Meadow Morning Birds | Alcappuccino | CC0 | https://freesound.org/people/Alcappuccino/sounds/416205/ | #12 #16

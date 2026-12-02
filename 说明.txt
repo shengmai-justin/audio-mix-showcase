@@ -1,0 +1,8 @@
+﻿4D Audio Mix & Dense Annotation Showcase
+
+解压后，用浏览器（Chrome、Edge、Safari）打开 index.html 即可，不需要联网或安装任何东西。
+文件夹里的 bg_layer_outputs 要和 index.html 放在一起，不要单独移动。
+
+音频是压缩后的 AAC（.m4a，192 kbps）。页面上的标注是用压缩前的 48 kHz WAV 计算的，不是人工听辨。
+每条素材的来源、作者和许可见 CREDITS.txt；页面里每条分轨下面也有。
+标了“许可存疑”的素材请不要转发或公开发布。
